@@ -75,3 +75,101 @@ print(f"Actual delivery temperature: {T2:.2f} K")
 print(f"Isentropic power: {isentropic_power:.2f} W")
 print(f"Actual power consumption: {actual_power:.2f} W")
 print(f"Actual power consumption: {actual_power/1000:.3f} kW")
+
+# ==========================================
+# PERFORMANCE GRAPHS
+# ==========================================
+
+# GRAPH 1: Pressure vs Volumetric Efficiency
+
+pressures = np.linspace(2, 10, 50)  # bar absolute
+pressure_ratios = pressures * 1e5 / P1
+
+vol_eff = (
+    1 + C - C * pressure_ratios**(1/n)
+) * 100
+
+plt.figure(figsize=(8,5))
+plt.plot(pressures, vol_eff)
+plt.xlabel("Delivery Pressure (bar absolute)")
+plt.ylabel("Volumetric Efficiency (%)")
+plt.title("Effect of Delivery Pressure on Volumetric Efficiency")
+plt.grid()
+plt.show()
+
+
+# GRAPH 2: Pressure vs Power Consumption
+
+power_values = []
+
+for p in pressures:
+    rp = p * 1e5 / P1
+
+    ev = 1 + C - C * rp**(1/n)
+
+    mdot = ev * swept_volume * N * air_density
+
+    power = (
+        mdot * cp * T1 *
+        (rp**((k-1)/k) - 1)
+    ) / eta_is
+
+    power_values.append(power / 1000)
+
+plt.figure(figsize=(8,5))
+plt.plot(pressures, power_values)
+plt.xlabel("Delivery Pressure (bar absolute)")
+plt.ylabel("Power Consumption (kW)")
+plt.title("Effect of Delivery Pressure on Compressor Power")
+plt.grid()
+plt.show()
+
+
+# GRAPH 3: Speed vs Mass Flow Rate
+
+speeds = np.linspace(500, 2500, 50)
+
+flow_values = []
+
+for speed in speeds:
+    flow = (
+        eta_v * swept_volume *
+        (speed/60) * air_density
+    )
+
+    flow_values.append(flow)
+
+plt.figure(figsize=(8,5))
+plt.plot(speeds, flow_values)
+plt.xlabel("Compressor Speed (RPM)")
+plt.ylabel("Mass Flow Rate (kg/s)")
+plt.title("Effect of Compressor Speed on Mass Flow")
+plt.grid()
+plt.show()
+
+
+# GRAPH 4: Inlet Temperature vs Power
+
+temperatures = np.linspace(273, 323, 50)
+
+temperature_power = []
+
+for temp in temperatures:
+    rho = P1 / (R * temp)
+
+    mdot = eta_v * swept_volume * N * rho
+
+    power = (
+        mdot * cp * temp *
+        (pressure_ratio**((k-1)/k) - 1)
+    ) / eta_is
+
+    temperature_power.append(power / 1000)
+
+plt.figure(figsize=(8,5))
+plt.plot(temperatures, temperature_power)
+plt.xlabel("Inlet Temperature (K)")
+plt.ylabel("Power Consumption (kW)")
+plt.title("Effect of Inlet Temperature on Power")
+plt.grid()
+plt.show()
